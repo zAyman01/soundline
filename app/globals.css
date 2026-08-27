@@ -1,0 +1,679 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   SOUNDLINE DESIGN SYSTEM
+   Visual language: nautical bathymetric charts.
+   Hard rule - colour moves in QUANTIZED BANDS. No smooth gradients anywhere.
+   ========================================================================== */
+
+@theme {
+  /* --- Depth ramp: deep water -> shoal -> chart paper ---------------------- */
+  --color-sound-950: #04121e;
+  --color-sound-900: #071b2c;
+  --color-sound-800: #0a2740;
+  --color-sound-700: #0e3552;
+  --color-sound-600: #14496b;
+  --color-sound-500: #1c5e82;
+  --color-sound-400: #2f7d9b;
+  --color-sound-300: #4f9cb0;
+  --color-shoal-200: #c9dddd;
+  --color-shoal-100: #dbe8e6;
+  --color-chart: #e6edec;
+  --color-chart-deep: #d3dedd;
+
+  /* --- Accents ------------------------------------------------------------ */
+  --color-sand: #d9a441;
+  --color-sand-bright: #edbf62;
+  --color-sand-deep: #a97a25;
+  --color-beacon: #d8442f;
+  --color-kelp: #4a9c86;
+
+  /* --- Type --------------------------------------------------------------- */
+  --font-display: var(--font-archivo), "Archivo", system-ui, sans-serif;
+  --font-body: var(--font-inter-tight), "Inter Tight", system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+
+  --text-display-xl: clamp(2.45rem, 5.4vw, 4.5rem);
+  --text-display-l: clamp(1.95rem, 3.7vw, 3.05rem);
+  --text-display-m: clamp(1.45rem, 2.3vw, 2rem);
+  --text-display-s: clamp(1.12rem, 1.5vw, 1.32rem);
+  --text-lede: clamp(1rem, 1.1vw, 1.12rem);
+
+  /* --- Radius: instrument-small. Never 0, never pill. --------------------- */
+  --radius-tick: 2px;
+  --radius-panel: 6px;
+  --radius-card: 14px;
+
+  /* --- Motion ------------------------------------------------------------- */
+  --ease-out-depth: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-depth: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* --- Layout ------------------------------------------------------------- */
+  --container-shell: 1280px;
+}
+
+:root {
+  --dur-fast: 160ms;
+  --dur-base: 380ms;
+  --dur-slow: 720ms;
+
+  --shadow-lift: 0 1px 2px rgb(4 18 30 / 0.28), 0 12px 28px -12px rgb(4 18 30 / 0.45);
+  --shadow-panel: 0 2px 4px rgb(4 18 30 / 0.22), 0 32px 64px -28px rgb(4 18 30 / 0.6);
+
+  /* Rail width reserved on desktop so content never sits under the rail */
+  --rail-w: 0px;
+
+  /* Default ground = deep water */
+  --ground: #071b2c;
+  --fg: #f1f7f7;
+  --fg-muted: #9fbcc4;
+  --fg-faint: #5d8290;
+  --rule: rgb(201 221 221 / 0.13);
+  --rule-strong: rgb(201 221 221 / 0.26);
+  --panel: #0a2740;
+
+  color-scheme: dark;
+}
+
+@media (min-width: 1180px) {
+  :root {
+    --rail-w: 76px;
+  }
+}
+
+/* ============================================================================
+   GROUND-CONTEXT UTILITIES
+
+   These deliberately bypass @theme. Theme colours are registered with
+   @property, which resolves them once at :root - so a theme token aliased to
+   --ground would freeze at the root value and every section would render the
+   same colour. Declaring the utilities by hand keeps the lookup lazy, which is
+   the entire point: one class, resolved against whichever depth it sits in.
+   ========================================================================== */
+
+@utility bg-ground {
+  background-color: var(--ground);
+}
+@utility bg-panel {
+  background-color: var(--panel);
+}
+@utility bg-rule {
+  background-color: var(--rule);
+}
+@utility bg-rule-strong {
+  background-color: var(--rule-strong);
+}
+
+@utility text-fg {
+  color: var(--fg);
+}
+@utility text-fg-muted {
+  color: var(--fg-muted);
+}
+@utility text-fg-faint {
+  color: var(--fg-faint);
+}
+
+@utility border-rule {
+  border-color: var(--rule);
+}
+@utility border-rule-strong {
+  border-color: var(--rule-strong);
+}
+
+/* ============================================================================
+   GROUND CONTEXTS - the narrative descends, then surfaces.
+   Each section declares its depth; every child colour resolves from it.
+   ========================================================================== */
+
+.ground-murk {
+  --ground: #04121e;
+  --fg: #eaf3f4;
+  --fg-muted: #8fb0ba;
+  --fg-faint: #4f7381;
+  --rule: rgb(201 221 221 / 0.11);
+  --rule-strong: rgb(201 221 221 / 0.22);
+  --panel: #08202f;
+  color-scheme: dark;
+}
+
+.ground-deep {
+  --ground: #071b2c;
+  --fg: #f1f7f7;
+  --fg-muted: #9fbcc4;
+  --fg-faint: #5d8290;
+  --rule: rgb(201 221 221 / 0.13);
+  --rule-strong: rgb(201 221 221 / 0.26);
+  --panel: #0a2740;
+  color-scheme: dark;
+}
+
+.ground-mid {
+  --ground: #0e3552;
+  --fg: #f4faf9;
+  --fg-muted: #b0cdd6;
+  --fg-faint: #6f96a4;
+  --rule: rgb(201 221 221 / 0.16);
+  --rule-strong: rgb(201 221 221 / 0.3);
+  --panel: #123f60;
+  color-scheme: dark;
+}
+
+.ground-shallow {
+  --ground: #1c5e82;
+  --fg: #f6fbfa;
+  --fg-muted: #c8e0e4;
+  --fg-faint: #8bb4c0;
+  --rule: rgb(230 237 236 / 0.2);
+  --rule-strong: rgb(230 237 236 / 0.36);
+  --panel: #1a6c92;
+  color-scheme: dark;
+}
+
+.ground-surface {
+  --ground: #e6edec;
+  --fg: #061622;
+  --fg-muted: #46626e;
+  --fg-faint: #78909a;
+  --rule: rgb(6 22 34 / 0.13);
+  --rule-strong: rgb(6 22 34 / 0.26);
+  --panel: #f2f6f5;
+  color-scheme: light;
+}
+
+.ground-shoal {
+  --ground: #dfe8e5;
+  --fg: #061622;
+  --fg-muted: #46626e;
+  --fg-faint: #78909a;
+  --rule: rgb(6 22 34 / 0.14);
+  --rule-strong: rgb(6 22 34 / 0.28);
+  --panel: #eaf1ef;
+  color-scheme: light;
+}
+
+/* ============================================================================
+   BASE
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: #071b2c;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+html,
+body {
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  font-variation-settings:
+    "wdth" 116,
+    "wght" 600;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: #d9a441;
+  color: #04121e;
+}
+
+/* ============================================================================
+   FOCUS - always visible, never removed
+   ========================================================================== */
+
+:focus-visible {
+  outline: 2px solid #d9a441;
+  outline-offset: 3px;
+  border-radius: 2px;
+  /* Tailwind's transition-colors includes outline-color, which would fade the
+     focus ring in from whatever colour the element was. A focus ring has to be
+     there the instant it is there. */
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 200;
+  padding: 0.7rem 1.1rem;
+  background: #d9a441;
+  color: #04121e;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 6px;
+  transform: translateY(-180%);
+  transition: transform var(--dur-fast) var(--ease-out-depth);
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* ============================================================================
+   TYPE ROLES
+   ========================================================================== */
+
+.u-display {
+  font-family: var(--font-display);
+  font-variation-settings:
+    "wdth" 118,
+    "wght" 600;
+  letter-spacing: -0.025em;
+  line-height: 1.01;
+}
+
+.u-display-wide {
+  font-family: var(--font-display);
+  font-variation-settings:
+    "wdth" 124,
+    "wght" 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.06;
+}
+
+.u-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.u-label {
+  font-family: var(--font-mono);
+  font-size: 0.688rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.u-metric {
+  font-family: var(--font-display);
+  font-variation-settings:
+    "wdth" 112,
+    "wght" 600;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+}
+
+/* ============================================================================
+   CHART TEXTURES - every one is quantized
+   ========================================================================== */
+
+.u-contour {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgb(201 221 221 / 0.055) 0 1px,
+    transparent 1px 9px
+  );
+}
+
+.u-contour-fine {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--rule) 0 1px,
+    transparent 1px 5px
+  );
+}
+
+.u-grid {
+  background-image:
+    repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(to bottom, var(--rule) 0 1px, transparent 1px 64px);
+}
+
+.u-hatch {
+  background-image: repeating-linear-gradient(-45deg, var(--rule) 0 1px, transparent 1px 11px);
+}
+
+.u-noise::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.4;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.3'/%3E%3C/svg%3E");
+}
+
+/* ============================================================================
+   MOTION PRIMITIVES (CSS-driven; IntersectionObserver only flips a class)
+   ========================================================================== */
+
+[data-reveal] {
+  opacity: 0;
+  transition:
+    opacity var(--dur-slow) var(--ease-out-depth),
+    transform var(--dur-slow) var(--ease-out-depth),
+    clip-path var(--dur-slow) var(--ease-out-depth);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal="up"] {
+  transform: translate3d(0, 22px, 0);
+}
+[data-reveal="down"] {
+  transform: translate3d(0, -18px, 0);
+}
+[data-reveal="left"] {
+  transform: translate3d(-28px, 0, 0);
+}
+[data-reveal="right"] {
+  transform: translate3d(28px, 0, 0);
+}
+[data-reveal="scale"] {
+  transform: scale(0.965);
+}
+[data-reveal="wipe"] {
+  clip-path: inset(0 100% 0 0);
+  opacity: 1;
+}
+[data-reveal="curtain"] {
+  clip-path: inset(0 0 100% 0);
+  opacity: 1;
+}
+[data-reveal="fade"] {
+  transform: none;
+}
+
+[data-reveal].is-armed {
+  will-change: transform, opacity;
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 0 0);
+  will-change: auto;
+}
+
+/* Line-by-line masked reveal for display headings */
+.reveal-lines .reveal-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+.reveal-lines .reveal-line > span {
+  display: block;
+  transform: translate3d(0, 106%, 0);
+  transition: transform var(--dur-slow) var(--ease-out-depth);
+  transition-delay: calc(var(--line-index, 0) * 78ms);
+}
+.reveal-lines.is-revealed .reveal-line > span {
+  transform: translate3d(0, 0, 0);
+}
+
+/* ---------------------------------------------------------------------------
+   Drift section: the "before" card is off-plumb until the row is read, then it
+   is brought true and the "after" card wipes open from the plumb line.
+   -------------------------------------------------------------------------- */
+
+.drift-before {
+  --tilt: var(--tilt-start, 0deg);
+  transform: rotate(var(--tilt));
+  opacity: 0.5;
+  transition:
+    transform 900ms var(--ease-out-depth),
+    opacity 900ms var(--ease-out-depth);
+}
+.is-revealed .drift-before {
+  --tilt: 0deg;
+  opacity: 1;
+}
+
+.drift-after {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 900ms var(--ease-out-depth) 160ms;
+}
+.is-revealed .drift-after {
+  clip-path: inset(0 0 0 0);
+}
+
+.drift-node {
+  background-color: #04121e;
+  transition: background-color 700ms var(--ease-out-depth) 220ms;
+}
+.is-revealed .drift-node {
+  background-color: #d9a441;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drift-before {
+    --tilt: 0deg;
+    opacity: 1;
+  }
+  .drift-after {
+    clip-path: none;
+  }
+  .drift-node {
+    background-color: #d9a441;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   FAQ disclosure. Native <details> keeps the keyboard and screen-reader
+   behaviour for free; only the marker and the open transition are ours.
+   -------------------------------------------------------------------------- */
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq[open] .faq-tick {
+  transform: rotate(0deg);
+}
+.faq summary:focus-visible {
+  outline-offset: -2px;
+}
+
+@supports (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
+  .faq::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size var(--dur-base) var(--ease-out-depth),
+      content-visibility var(--dur-base) allow-discrete;
+  }
+  .faq[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* Ambient drift for floating chart elements */
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -9px, 0);
+  }
+}
+.u-drift {
+  animation: drift 11s var(--ease-in-out-depth) infinite;
+}
+.u-drift-slow {
+  animation: drift 15s var(--ease-in-out-depth) infinite;
+}
+
+@keyframes ping-out {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.6;
+  }
+  70% {
+    opacity: 0.05;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes sweep-x {
+  0% {
+    transform: translate3d(-110%, 0, 0);
+  }
+  100% {
+    transform: translate3d(110%, 0, 0);
+  }
+}
+
+@keyframes marquee-x {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Sounding line dropping from the surface to the account's depth */
+@keyframes sounding-drop {
+  from {
+    transform: scaleY(0.03);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes sounding-land {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Opening sounding */
+@keyframes intro-drop {
+  from {
+    transform: translate3d(0, -14px, 0);
+    opacity: 0;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes blink-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* ============================================================================
+   REDUCED MOTION - one switch, kills everything
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  [data-reveal],
+  [data-reveal="wipe"],
+  [data-reveal="curtain"] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  .reveal-lines .reveal-line > span {
+    transform: none !important;
+  }
+}
+
+/* ============================================================================
+   SCROLLBAR - slim, charted
+   ========================================================================== */
+
+@media (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 11px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #04121e;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #14496b;
+    border: 3px solid #04121e;
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #1c5e82;
+  }
+}
