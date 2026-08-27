@@ -4,6 +4,8 @@ A marketing and lead-generation site for a fictional B2B product: **Soundline**,
 scoring for revenue teams. Built as a portfolio piece, so the brand, the copy and the product
 interface are all invented — the code is not.
 
+**[Live site](https://soundline-mahmoud-aymans-projects-9209fea3.vercel.app)**
+
 ```bash
 npm install
 npm run dev        # http://localhost:3000
@@ -162,3 +164,5 @@ The demo form posts to `/api/demo`, which validates with the same zod schema the
 logs the result. Swapping the log for a CRM write is the only change needed to make it real.
 
 All companies, people, quotes and figures on this site are invented.
+
+Deployed on Vercel from `main`; every push to this repository ships to production.
